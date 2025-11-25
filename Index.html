@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRESYA - Segar dari Kebun Tetangga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            green: '#10b981', 
+                            dark: '#064e3b',
+                            light: '#d1fae5',
+                            accent: '#f97316',
+                            bg: '#f8fafc',
+                            text: '#1e293b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; color: #1e293b; }
+        .glass-nav { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .product-card { transition: all 0.3s ease; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; opacity: 0; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="antialiased relative pb-20 md:pb-0">
+
+    <div id="app-state" data-lang="id"></div>
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 top-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center cursor-pointer group" onclick="window.scrollTo(0,0)">
+                    <i class="fa-solid fa-leaf text-brand-green text-3xl mr-2 group-hover:rotate-12 transition"></i>
+                    <div>
+                        <h1 class="font-bold text-2xl leading-none text-brand-dark">FRES<span class="text-brand-green">YA</span></h1>
+                        <p class="text-xs text-gray-500 font-medium tracking-wider" data-i18n="tagline">Panen Harian Desa</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#products" class="font-medium text-gray-600 hover:text-brand-green transition" data-i18n="shop">Belanja</a>
+                    <a href="#about" class="font-medium text-gray-600 hover:text-brand-green transition" data-i18n="about">Tentang</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleLanguage()" class="bg-gray-100 px-3 py-1.5 rounded-full text-xs font-bold text-gray-600 hover:bg-brand-green hover:text-white transition">
+                        <i class="fa-solid fa-globe mr-1"></i><span id="lang-display">ID</span>
+                    </button>
+                    <div class="relative cursor-pointer group" onclick="toggleCart()">
+                        <div class="p-2.5 bg-brand-light rounded-full text-brand-green group-hover:bg-brand-green group-hover:text-white transition">
+                            <i class="fa-solid fa-basket-shopping text-lg"></i>
+                        </div>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-brand-accent text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-white hidden animate-bounce">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="relative pt-28 pb-12 bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="text-center lg:text-left z-10">
+                <span class="inline-flex items-center py-1.5 px-4 rounded-full bg-brand-light text-brand-dark text-sm font-semibold mb-6" data-i18n="fresh_badge"><i class="fa-solid fa-check-circle mr-2"></i> Garansi Petik Pagi</span>
+                <h1 class="text-4xl lg:text-6xl font-bold text-gray-900 leading-tight mb-6"><span data-i18n="hero_title_1">Segar dari</span><br><span class="text-brand-green" data-i18n="hero_title_2">Kebun Tetangga.</span></h1>
+                <p class="text-lg text-gray-600 mb-8" data-i18n="hero_desc">Sayur dan buah terbaik langsung dari petani desa kita. Tanpa perantara, harga tetangga.</p>
+                <button onclick="document.getElementById('products').scrollIntoView()" class="px-8 py-4 bg-brand-green hover:bg-brand-dark text-white rounded-full font-bold shadow-lg shadow-brand-green/30 transition transform hover:-translate-y-1"><i class="fa-solid fa-basket-shopping mr-2"></i> <span data-i18n="shop_now">Mulai Belanja</span></button>
+            </div>
+            <div class="relative hidden lg:block">
+                <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80" class="rounded-[2.5rem] shadow-2xl transform rotate-3 border-4 border-white w-full h-[450px] object-cover" onerror="this.style.display='none'">
+            </div>
+        </div>
+    </header>
+
+    <!-- Filter -->
+    <section class="sticky top-20 z-40 bg-brand-bg py-4 border-b border-gray-200 shadow-sm" id="products">
+        <div class="max-w-7xl mx-auto px-4 flex gap-3 overflow-x-auto hide-scrollbar md:justify-center">
+            <button onclick="filterProducts('all')" class="filter-btn active px-5 py-2 rounded-full text-sm font-bold bg-brand-dark text-white whitespace-nowrap transition" data-category="all" data-i18n="cat_all">Semua</button>
+            <button onclick="filterProducts('vegetable')" class="filter-btn px-5 py-2 rounded-full text-sm font-bold bg-white text-gray-600 border border-gray-200 hover:border-brand-green whitespace-nowrap transition" data-category="vegetable" data-i18n="cat_veg">Sayuran</button>
+            <button onclick="filterProducts('fruit')" class="filter-btn px-5 py-2 rounded-full text-sm font-bold bg-white text-gray-600 border border-gray-200 hover:border-brand-green whitespace-nowrap transition" data-category="fruit" data-i18n="cat_fruit">Buah</button>
+            <button onclick="filterProducts('grain')" class="filter-btn px-5 py-2 rounded-full text-sm font-bold bg-white text-gray-600 border border-gray-200 hover:border-brand-green whitespace-nowrap transition" data-category="grain" data-i18n="cat_spice">Bumbu</button>
+        </div>
+    </section>
+
+    <!-- Produk -->
+    <main class="max-w-7xl mx-auto px-4 py-10 pb-32">
+        <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8"></div>
+    </main>
+
+    <!-- Cart -->
+    <div id="cart-modal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleCart()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl transform transition-transform translate-x-full duration-300 flex flex-col" id="cart-panel">
+            <div class="p-5 border-b bg-brand-bg flex justify-between items-center">
+                <h2 class="font-bold text-xl" data-i18n="cart_title">Keranjang</h2>
+                <button onclick="toggleCart()" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-5 space-y-4" id="cart-items"></div>
+            <div class="p-5 border-t bg-white">
+                <div class="flex justify-between text-lg font-bold mb-4">
+                    <span data-i18n="total">Total</span>
+                    <span id="cart-total" class="text-brand-green">Rp 0</span>
+                </div>
+                <button onclick="checkoutWhatsApp()" id="checkout-btn" class="w-full py-3 bg-brand-green text-white rounded-xl font-bold hover:bg-brand-dark transition flex items-center justify-center gap-2" disabled>
+                    <i class="fa-brands fa-whatsapp text-xl"></i> <span data-i18n="checkout_wa">Pesan via WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+        <i class="fa-solid fa-check-circle text-brand-green"></i> <span id="toast-msg">Masuk Keranjang!</span>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name_id: "Bayam Hijau (Ikat)", name_en: "Green Spinach", price: 4000, category: "vegetable", img: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400&q=80" },
+            { id: 2, name_id: "Kangkung Segar (Ikat)", name_en: "Water Spinach", price: 3000, category: "vegetable", img: "https://images.unsplash.com/photo-1627915727798-204128f73243?w=400&q=80" },
+            { id: 3, name_id: "Sawi Hijau (500g)", name_en: "Mustard Greens", price: 5000, category: "vegetable", img: "https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?w=400&q=80" },
+            { id: 4, name_id: "Selada Keriting (250g)", name_en: "Curly Lettuce", price: 8000, category: "vegetable", img: "https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=400&q=80" },
+            { id: 5, name_id: "Terong Ungu (500g)", name_en: "Eggplant", price: 7000, category: "vegetable", img: "https://images.unsplash.com/photo-1601479899324-63529d3810c9?w=400&q=80" },
+            { id: 6, name_id: "Timun Lalap (500g)", name_en: "Cucumber", price: 6000, category: "vegetable", img: "https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=400&q=80" },
+            { id: 7, name_id: "Tomat Merah (1kg)", name_en: "Red Tomatoes", price: 10000, category: "vegetable", img: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&q=80" },
+            { id: 8, name_id: "Jagung Manis (3 Pcs)", name_en: "Sweet Corn", price: 10000, category: "vegetable", img: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=400&q=80" },
+            { id: 9, name_id: "Kacang Panjang (Ikat)", name_en: "Long Beans", price: 5000, category: "vegetable", img: "https://images.unsplash.com/photo-1627522519183-f3238638b97d?w=400&q=80" },
+            { id: 10, name_id: "Buncis Segar (250g)", name_en: "Green Beans", price: 6000, category: "vegetable", img: "https://images.unsplash.com/photo-1610444645255-0869877e8995?w=400&q=80" },
+            { id: 11, name_id: "Cabai Rawit Merah (250g)", name_en: "Cayenne Pepper", price: 18000, category: "grain", img: "https://images.unsplash.com/photo-1588252303782-cb80119abd6d?w=400&q=80" },
+            { id: 12, name_id: "Cabai Keriting (250g)", name_en: "Curly Chili", price: 15000, category: "grain", img: "https://images.unsplash.com/photo-1563600989-136b8e34898b?w=400&q=80" },
+            { id: 13, name_id: "Cabai Merah Besar (250g)", name_en: "Large Red Chili", price: 15000, category: "grain", img: "https://images.unsplash.com/photo-1590740638776-474088fb9882?w=400&q=80" },
+            { id: 14, name_id: "Melon Madu (Utuh)", name_en: "Honeydew Melon", price: 25000, category: "fruit", img: "https://images.unsplash.com/photo-1593506456093-61eb55010645?w=400&q=80" },
+            { id: 15, name_id: "Pisang Kepok (Sisir)", name_en: "Saba Banana", price: 15000, category: "fruit", img: "https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=400&q=80" }
+        ];
+
+        const translations = {
+            id: { tagline: "Panen Harian Desa", shop: "Belanja", about: "Tentang", fresh_badge: "Garansi Petik Pagi", hero_title_1: "Segar dari", hero_title_2: "Kebun Tetangga.", hero_desc: "Sayur dan buah terbaik langsung dari petani desa kita.", shop_now: "Mulai Belanja", cat_all: "Semua", cat_veg: "Sayuran", cat_fruit: "Buah", cat_spice: "Bumbu", cart_title: "Keranjang", total: "Total Bayar", checkout_wa: "Pesan via WhatsApp", add_btn: "Beli", cart_empty: "Keranjang Kosong", toast_add: "Masuk Keranjang!" },
+            en: { tagline: "Village Daily Harvest", shop: "Shop", about: "About", fresh_badge: "Fresh Harvest Guarantee", hero_title_1: "Fresh from", hero_title_2: "Neighbor's Garden.", hero_desc: "Best produce directly from local farmers.", shop_now: "Start Shopping", cat_all: "All", cat_veg: "Veggies", cat_fruit: "Fruits", cat_spice: "Spices", cart_title: "Cart", total: "Total", checkout_wa: "Order via WhatsApp", add_btn: "Buy", cart_empty: "Cart is Empty", toast_add: "Added to Cart!" }
+        };
+
+        let cart = [], currentLang = 'id', activeCategory = 'all';
+
+        function init() { renderProducts(); updateLanguageUI(); }
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            const filtered = activeCategory === 'all' ? products : products.filter(p => p.category === activeCategory);
+            
+            filtered.forEach((p, idx) => {
+                const name = currentLang === 'id' ? p.name_id : p.name_en;
+                const card = document.createElement('div');
+                card.className = 'product-card bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 flex flex-col h-full animate-fade-in-up';
+                card.style.animationDelay = `${idx * 50}ms`;
+                card.innerHTML = `
+                    <div class="h-48 overflow-hidden relative bg-gray-100 flex items-center justify-center">
+                        <i class="fa-solid fa-image text-3xl text-gray-300 absolute"></i>
+                        <img src="${p.img}" alt="${name}" class="w-full h-full object-cover relative z-10" onerror="this.remove()">
+                        <button onclick="addToCart(${p.id})" class="absolute bottom-3 right-3 w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center text-brand-green hover:bg-brand-green hover:text-white transition z-20"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h3 class="font-bold text-gray-800 mb-1 line-clamp-2 leading-tight">${name}</h3>
+                        <p class="text-brand-green font-bold mt-auto">Rp ${p.price.toLocaleString('id-ID')}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterProducts(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if(btn.dataset.category === cat) {
+                    btn.className = "filter-btn active px-5 py-2 rounded-full text-sm font-bold bg-brand-dark text-white whitespace-nowrap transition";
+                } else {
+                    btn.className = "filter-btn px-5 py-2 rounded-full text-sm font-bold bg-white text-gray-600 border border-gray-200 hover:border-brand-green whitespace-nowrap transition";
+                }
+            });
+            renderProducts();
+        }
+
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            const exist = cart.find(x => x.id === id);
+            if(exist) exist.qty++; else cart.push({...p, qty: 1});
+            updateCartUI();
+            showToast();
+        }
+
+        function updateCartUI() {
+            const count = document.getElementById('cart-count');
+            const totalEl = document.getElementById('cart-total');
+            const list = document.getElementById('cart-items');
+            const btn = document.getElementById('checkout-btn');
+            
+            const totalQty = cart.reduce((a,b) => a + b.qty, 0);
+            count.innerText = totalQty;
+            count.classList.toggle('hidden', totalQty === 0);
+            count.classList.remove('animate-bounce');
+            void count.offsetWidth;
+            count.classList.add('animate-bounce');
+
+            const totalPrice = cart.reduce((a,b) => a + (b.price * b.qty), 0);
+            totalEl.innerText = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+            btn.disabled = cart.length === 0;
+
+            list.innerHTML = cart.length ? '' : `<div class="text-center text-gray-400 py-10"><i class="fa-solid fa-basket-shopping text-4xl mb-2"></i><p>${translations[currentLang].cart_empty}</p></div>`;
+
+            cart.forEach(item => {
+                const name = currentLang === 'id' ? item.name_id : item.name_en;
+                list.innerHTML += `
+                    <div class="flex gap-3 items-center bg-brand-bg p-2 rounded-lg">
+                        <div class="w-14 h-14 rounded bg-gray-200 flex-shrink-0 overflow-hidden flex items-center justify-center relative">
+                             <i class="fa-solid fa-leaf text-gray-400 absolute"></i>
+                             <img src="${item.img}" class="w-full h-full object-cover relative z-10" onerror="this.remove()">
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-gray-800 line-clamp-1">${name}</h4>
+                            <p class="text-xs text-brand-green font-semibold">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white rounded-full px-2 py-1 border border-gray-200">
+                            <button onclick="updateQty(${item.id}, -1)" class="text-gray-500 hover:text-red-500 text-xs"><i class="fa-solid fa-minus"></i></button>
+                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="updateQty(${item.id}, 1)" class="text-brand-green hover:text-brand-dark text-xs"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function updateQty(id, chg) {
+            const item = cart.find(x => x.id === id);
+            if(item) {
+                item.qty += chg;
+                if(item.qty <= 0) cart = cart.filter(x => x.id !== id);
+                updateCartUI();
+            }
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            const panel = document.getElementById('cart-panel');
+            if(modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => panel.classList.remove('translate-x-full'), 10);
+            } else {
+                panel.classList.add('translate-x-full');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'id' ? 'en' : 'id';
+            document.getElementById('lang-display').innerText = currentLang.toUpperCase();
+            updateLanguageUI();
+            renderProducts();
+            updateCartUI();
+        }
+
+        function updateLanguageUI() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.dataset.i18n;
+                if(translations[currentLang][k]) el.innerHTML = translations[currentLang][k];
+            });
+        }
+
+        function showToast() {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = translations[currentLang].toast_add;
+            t.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2000);
+        }
+
+        function checkoutWhatsApp() {
+            if(!cart.length) return;
+            let msg = currentLang === 'id' ? "Halo FRESYA, mau pesan:\n\n" : "Hello FRESYA, I want to order:\n\n";
+            let tot = 0;
+            cart.forEach(i => {
+                const n = currentLang === 'id' ? i.name_id : i.name_en;
+                const st = i.price * i.qty;
+                msg += `- ${n} (${i.qty}x) = Rp ${st.toLocaleString('id-ID')}\n`;
+                tot += st;
+            });
+            msg += `\nTotal: Rp ${tot.toLocaleString('id-ID')}`;
+            window.open(`https://wa.me/6281234567890?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        init();
+    </script>
+</body>
+</html>
